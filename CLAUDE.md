@@ -10,7 +10,7 @@ Lista de tareas **simple a propósito**: agregar, ver, editar, marcar como hecha
 - `src/index.css`: estilos simples con variables y modo oscuro automático.
 - `src/App.test.jsx`: 7 tests con Vitest + Testing Library, uno por acción. `src/setupTests.js` trae un `localStorage` en memoria, porque el de Node 26 no anda sin configuración extra.
 - Comandos: `npm run dev`, `npm test`, `npm run build`.
-- Git: repo local en `main` con 2 commits. El repo `todos` de GitHub lo crea él. Si no existe el remoto, `git remote add origin https://github.com/borkoloco/todos.git`.
+- Git: repo local en `main`. El repo `todos` de GitHub lo crea él. Si no existe el remoto, `git remote add origin https://github.com/borkoloco/todos.git`.
 
 ## Además
 
