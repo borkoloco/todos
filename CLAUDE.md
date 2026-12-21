@@ -25,6 +25,12 @@ Lista de tareas **simple a propósito**: agregar, ver, editar, marcar como hecha
 - Local: Postgres 15 en `localhost:5432`, base `todos_db`, usuario `postgres`. Tabla ya creada.
 - Producción: Neon, cuando deploye en Vercel.
 
+### Tests y comandos
+- `src/App.test.jsx`: 13 tests del front con Vitest + Testing Library, uno por acción, más dos de errores. `src/setupTests.js` reemplaza `fetch` por una API falsa en memoria que responde como `server/app.js`. No tocan la base.
+- `server/app.test.js`: 13 tests de la API con Vitest + Supertest, contra una base real de prueba `todos_test` (se crea sola, y la tabla se vacía antes de cada test). La URL sale de `TEST_DATABASE_URL`, o si no está, de `DATABASE_URL` cambiando el nombre de la base. Se niega a correr si la base no termina en `_test`. Si no hay URL (por ejemplo, en CI), se saltean.
+- Comandos: `npm run dev` (front) y `npm run dev:api` (API) en dos terminales; `npm run db:setup`, `npm test`, `npm run build`, `npm run lint`.
+- Git: rama `main`, conectada a GitHub en https://github.com/borkoloco/todos (`origin`).
+
 ## Pendiente: deploy (lo hacemos más adelante)
 
 Todavía no creó el proyecto en Vercel ni la base en Neon. Cuando lo retome:
@@ -32,12 +38,6 @@ Todavía no creó el proyecto en Vercel ni la base en Neon. Cuando lo retome:
 2. Adaptar `server/app.js` a una función de Vercel (ya exporta `app` sin `listen`).
 3. Cargar en Vercel `DATABASE_URL` de Neon (con `?sslmode=require`).
 4. Correr `db:setup` contra Neon para crear la tabla.
-
-### Tests y comandos
-- `src/App.test.jsx`: 13 tests del front con Vitest + Testing Library, uno por acción, más dos de errores. `src/setupTests.js` reemplaza `fetch` por una API falsa en memoria que responde como `server/app.js`. No tocan la base.
-- `server/app.test.js`: 13 tests de la API con Vitest + Supertest, contra una base real de prueba `todos_test` (se crea sola, y la tabla se vacía antes de cada test). La URL sale de `TEST_DATABASE_URL`, o si no está, de `DATABASE_URL` cambiando el nombre de la base. Se niega a correr si la base no termina en `_test`. Si no hay URL (por ejemplo, en CI), se saltean.
-- Comandos: `npm run dev` (front) y `npm run dev:api` (API) en dos terminales; `npm run db:setup`, `npm test`, `npm run build`, `npm run lint`.
-- Git: rama `main`, conectada a GitHub en https://github.com/borkoloco/todos (`origin`).
 
 ## Además
 
