@@ -1,13 +1,15 @@
 import { useState } from "react";
 
-// El formulario para agregar. Maneja su propio texto y avisa con onAdd.
-export default function AddTodoForm({ onAdd, disabled }) {
+// El formulario para agregar. Maneja su propio texto, pide confirmación y avisa con onAdd.
+export default function AddTodoForm({ onAdd, confirm, disabled }) {
   const [title, setTitle] = useState("");
 
-  function submit(e) {
+  async function submit(e) {
     e.preventDefault();
     const clean = title.trim();
     if (!clean) return;
+    const ok = await confirm({ title: "¿Agregar este todo?", message: clean, confirmLabel: "Sí, agregar" });
+    if (!ok) return; // Si cancela, el texto queda en el campo.
     onAdd(clean);
     setTitle("");
   }

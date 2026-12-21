@@ -1,6 +1,7 @@
 import { useState } from "react";
 import AddTodoForm from "./AddTodoForm.jsx";
 import TodoItem from "./TodoItem.jsx";
+import useConfirm from "./useConfirm.jsx";
 import useTodos from "./useTodos.js";
 
 // Cada filtro: el texto del botón y qué todos deja pasar.
@@ -13,10 +14,21 @@ const FILTERS = {
 export default function App() {
   const { todos, loading, error, addTodo, updateTodo, deleteTodo, clearDone } = useTodos();
   const [filter, setFilter] = useState("todas");
+  const [confirm, confirmDialog] = useConfirm();
 
   const visible = todos.filter(FILTERS[filter].test);
   const pending = todos.filter((t) => !t.done).length;
   const doneCount = todos.length - pending;
+
+  async function confirmClearDone() {
+    const ok = await confirm({
+      title: "¿Borrar las hechas?",
+      message: `Se ${doneCount === 1 ? "borra 1 todo hecho" : `borran ${doneCount} todos hechos`}. No se puede deshacer.`,
+      confirmLabel: "Sí, borrar",
+      danger: true,
+    });
+    if (ok) clearDone();
+  }
 
   return (
     <main className="app">
@@ -26,7 +38,7 @@ export default function App() {
       </header>
 
       <section className="card">
-        <AddTodoForm onAdd={addTodo} disabled={loading} />
+        <AddTodoForm onAdd={addTodo} confirm={confirm} disabled={loading} />
 
         {error && (
           <p className="error" role="alert">
@@ -59,7 +71,7 @@ export default function App() {
             ) : (
               <ul className="list">
                 {visible.map((todo) => (
-                  <TodoItem key={todo.id} todo={todo} onUpdate={updateTodo} onDelete={deleteTodo} />
+                  <TodoItem key={todo.id} todo={todo} onUpdate={updateTodo} onDelete={deleteTodo} confirm={confirm} />
                 ))}
               </ul>
             )}
@@ -69,7 +81,7 @@ export default function App() {
                 {pending} {pending === 1 ? "pendiente" : "pendientes"} de {todos.length}
               </span>
               {doneCount > 0 && (
-                <button type="button" className="link" onClick={clearDone}>
+                <button type="button" className="link" onClick={confirmClearDone}>
                   Borrar hechas
                 </button>
               )}
@@ -77,6 +89,8 @@ export default function App() {
           </>
         )}
       </section>
+
+      {confirmDialog}
     </main>
   );
 }

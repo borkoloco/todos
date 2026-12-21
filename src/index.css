@@ -119,10 +119,25 @@ button.link:hover { filter: none; color: var(--danger); }
   transition: background 0.15s;
 }
 .item:hover { background: var(--hover); }
-.item label { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; overflow-wrap: anywhere; cursor: pointer; }
-.item .text { min-width: 0; }
-.notes { margin: 2px 0 0; font-size: 0.88rem; color: var(--muted); white-space: pre-wrap; }
-.item.done span { text-decoration: line-through; color: var(--muted); }
+/* El texto del todo es un botón (abre el detalle), pero se ve como texto. */
+.item .text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  padding: 2px 4px;
+  margin-left: -4px;
+  text-align: left;
+  background: transparent;
+  color: var(--text);
+  border-radius: 6px;
+}
+.item .text:hover { filter: none; }
+.item .text:hover .title { text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 3px; }
+.item .title { overflow-wrap: anywhere; }
+/* En la lista, las notas se ven en una sola línea. Completas, en el detalle. */
+.notes { margin-top: 2px; font-size: 0.88rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item.done .title { text-decoration: line-through; color: var(--muted); }
 .actions { display: flex; gap: 6px; flex-shrink: 0; }
 
 .footer {
@@ -136,3 +151,58 @@ button.link:hover { filter: none; color: var(--danger); }
 .error { margin: 12px 0 0; color: var(--danger); }
 .empty, .count { color: var(--muted); }
 .empty { margin: 24px 0 4px; text-align: center; }
+
+/* Modal de confirmación */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgb(0 0 0 / 0.45);
+  animation: fade-in 0.15s ease-out;
+}
+.modal {
+  width: min(400px, 100%);
+  padding: 22px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  animation: pop-in 0.15s ease-out;
+}
+.modal h2 { margin: 0 0 8px; font-size: 1.15rem; }
+.modal p { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+.modal-actions button.secondary { padding: 10px 14px; font-size: 0.95rem; }
+button.danger-solid { background: var(--danger); }
+
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes pop-in { from { opacity: 0; transform: scale(0.96); } }
+@media (prefers-reduced-motion: reduce) {
+  .backdrop, .modal { animation: none; }
+}
+
+/* Detalle de un todo */
+/* .modal delante, para ganarle al color gris de .modal p */
+.modal .status {
+  display: inline-block;
+  padding: 2px 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.modal .status.done { background: var(--hover); color: var(--muted); }
+.detail-label { margin: 18px 0 6px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+.modal .detail-notes {
+  max-height: 50vh;
+  overflow-y: auto;
+  padding: 12px;
+  color: var(--text);
+  white-space: pre-wrap;
+  background: var(--bg);
+  border-radius: var(--radius);
+}
+.detail-empty { font-style: italic; }
