@@ -126,3 +126,26 @@ test("avisa si no puede cargar los todos", async () => {
   render(<App />);
   expect(await screen.findByRole("alert")).toHaveTextContent("No se pudieron cargar los todos.");
 });
+
+test("agrega notas a un todo y se ven debajo del título", async () => {
+  const user = userEvent.setup();
+  await renderApp();
+  await addTodo(user, "Comprar harina");
+  await user.click(screen.getByRole("button", { name: "Editar" }));
+  await user.type(screen.getByLabelText("Notas"), "La 0000, dos paquetes");
+  await user.click(screen.getByRole("button", { name: "Guardar" }));
+  expect(await screen.findByText("La 0000, dos paquetes")).toBeInTheDocument();
+  expect(screen.getByText("Comprar harina")).toBeInTheDocument();
+});
+
+test("cancelar la edición no cambia las notas", async () => {
+  const user = userEvent.setup();
+  await renderApp();
+  await addTodo(user, "Comprar harina");
+  await user.click(screen.getByRole("button", { name: "Editar" }));
+  await user.type(screen.getByLabelText("Notas"), "Dos paquetes");
+  await user.keyboard("{Escape}");
+  expect(screen.queryByText("Dos paquetes")).not.toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Editar" }));
+  expect(screen.getByLabelText("Notas")).toHaveValue("");
+});

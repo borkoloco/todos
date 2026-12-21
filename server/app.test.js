@@ -69,7 +69,7 @@ describe.skipIf(!TEST_URL)("API /api/todos", () => {
   test("POST crea un todo con el título limpio", async () => {
     const res = await request(app).post("/api/todos").send({ title: "  Comprar harina  " });
     expect(res.status).toBe(201);
-    expect(res.body).toEqual({ id: expect.any(String), title: "Comprar harina", done: false });
+    expect(res.body).toEqual({ id: expect.any(String), title: "Comprar harina", done: false, notes: "" });
   });
 
   test("POST rechaza un título vacío o que falta", async () => {
@@ -91,13 +91,13 @@ describe.skipIf(!TEST_URL)("API /api/todos", () => {
     const todo = await create("Comprar harina");
     const res = await request(app).patch(`/api/todos/${todo.id}`).send({ title: "Comprar manteca" });
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ id: todo.id, title: "Comprar manteca", done: false });
+    expect(res.body).toEqual({ id: todo.id, title: "Comprar manteca", done: false, notes: "" });
   });
 
   test("PATCH marca como hecho sin tocar el título", async () => {
     const todo = await create("Comprar harina");
     const res = await request(app).patch(`/api/todos/${todo.id}`).send({ done: true });
-    expect(res.body).toEqual({ id: todo.id, title: "Comprar harina", done: true });
+    expect(res.body).toEqual({ id: todo.id, title: "Comprar harina", done: true, notes: "" });
   });
 
   test("PATCH rechaza datos inválidos", async () => {
@@ -106,6 +106,32 @@ describe.skipIf(!TEST_URL)("API /api/todos", () => {
     expect(vacio.status).toBe(400);
     const doneRaro = await request(app).patch(`/api/todos/${todo.id}`).send({ done: "si" });
     expect(doneRaro.status).toBe(400);
+  });
+
+  test("POST guarda las notas si vienen", async () => {
+    const res = await request(app).post("/api/todos").send({ title: "Comprar harina", notes: "  Dos paquetes  " });
+    expect(res.status).toBe(201);
+    expect(res.body.notes).toBe("Dos paquetes");
+  });
+
+  test("PATCH cambia las notas, y unas notas vacías las borran", async () => {
+    const todo = await create("Comprar harina");
+    const conNotas = await request(app).patch(`/api/todos/${todo.id}`).send({ notes: "Dos paquetes" });
+    expect(conNotas.body).toEqual({ id: todo.id, title: "Comprar harina", done: false, notes: "Dos paquetes" });
+    // Marcar como hecho no borra las notas.
+    const hecho = await request(app).patch(`/api/todos/${todo.id}`).send({ done: true });
+    expect(hecho.body.notes).toBe("Dos paquetes");
+    const sinNotas = await request(app).patch(`/api/todos/${todo.id}`).send({ notes: "" });
+    expect(sinNotas.body.notes).toBe("");
+  });
+
+  test("rechaza notas que no son texto", async () => {
+    const post = await request(app).post("/api/todos").send({ title: "Comprar harina", notes: 42 });
+    expect(post.status).toBe(400);
+    const todo = await create("Comprar harina");
+    const patch = await request(app).patch(`/api/todos/${todo.id}`).send({ notes: null });
+    expect(patch.status).toBe(400);
+    expect(patch.body.error).toBe("Las notas tienen que ser texto.");
   });
 
   test("DELETE elimina un todo", async () => {

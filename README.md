@@ -1,6 +1,6 @@
 # Todos
 
-Una lista de tareas simple: agregar, ver, editar, marcar como hecha y eliminar. Se puede filtrar por pendientes o hechas y borrar todas las hechas de una vez. Los todos se guardan en Postgres, a través de una API chica hecha con Express.
+Una lista de tareas simple: agregar, ver, editar, marcar como hecha y eliminar. Cada todo puede tener notas o detalles. Se puede filtrar por pendientes o hechas y borrar todas las hechas de una vez. Los todos se guardan en Postgres, a través de una API chica hecha con Express.
 
 Hecha con React y Vite, en JavaScript.
 
@@ -11,7 +11,7 @@ Hecha con React y Vite, en JavaScript.
 
 ```bash
 npm install
-npm run db:setup   # crea la tabla todos (se puede correr de nuevo sin problema)
+npm run db:setup   # crea la tabla todos, o la pone al día (se puede correr de nuevo sin problema)
 npm run dev:api    # la API, en http://localhost:3001
 npm run dev        # la app, en http://localhost:5173
 ```
@@ -28,7 +28,7 @@ npm run build      # genera la versión para publicar, en dist/
 - `src/useTodos.js`: la lógica de la lista. Habla con la API para agregar, editar, eliminar y borrar hechas.
 - `src/App.jsx`: la pantalla y los filtros.
 - `src/AddTodoForm.jsx`: el formulario para agregar.
-- `src/TodoItem.jsx`: cada todo, con su modo ver y su modo editar.
+- `src/TodoItem.jsx`: cada todo, con su modo ver y su modo editar (título y notas).
 - `src/App.test.jsx`: tests de la pantalla, con una API falsa (no usan la base).
 - `server/app.test.js`: tests de la API, contra una base de prueba `todos_test` que se crea sola. Tus datos no se tocan.
 - `server/app.js`: la API (rutas en `/api/todos`).

@@ -18,7 +18,7 @@ function fakeFetch(url, { method = "GET", body } = {}) {
   if (method === "POST") {
     const title = data.title?.trim();
     if (!title) return reply(400, { error: "El título no puede estar vacío." });
-    const todo = { id: crypto.randomUUID(), title, done: false };
+    const todo = { id: crypto.randomUUID(), title, done: false, notes: data.notes?.trim() ?? "" };
     todos.push(todo);
     return reply(201, todo);
   }

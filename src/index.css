@@ -54,10 +54,11 @@ h1 { margin: 0; font-size: 2.2rem; letter-spacing: -0.02em; }
 }
 
 /* Formularios */
-.add, .edit { display: flex; gap: 8px; }
-.edit { flex: 1; }
+.add { display: flex; gap: 8px; }
+.edit { display: flex; flex-direction: column; gap: 8px; flex: 1; }
 
-input:not([type="checkbox"]) {
+input:not([type="checkbox"]),
+textarea {
   flex: 1;
   min-width: 0;
   padding: 10px 12px;
@@ -70,7 +71,9 @@ input:not([type="checkbox"]) {
 input[type="checkbox"] { width: 18px; height: 18px; margin: 0; flex-shrink: 0; cursor: pointer; }
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-input:not([type="checkbox"]):focus-visible { outline-offset: 0; border-color: var(--accent); }
+textarea { resize: vertical; }
+input:not([type="checkbox"]):focus-visible,
+textarea:focus-visible { outline-offset: 0; border-color: var(--accent); }
 
 /* Botones */
 button {
@@ -117,6 +120,8 @@ button.link:hover { filter: none; color: var(--danger); }
 }
 .item:hover { background: var(--hover); }
 .item label { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; overflow-wrap: anywhere; cursor: pointer; }
+.item .text { min-width: 0; }
+.notes { margin: 2px 0 0; font-size: 0.88rem; color: var(--muted); white-space: pre-wrap; }
 .item.done span { text-decoration: line-through; color: var(--muted); }
 .actions { display: flex; gap: 6px; flex-shrink: 0; }
 

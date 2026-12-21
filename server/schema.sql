@@ -5,3 +5,6 @@ create table if not exists todos (
   done boolean not null default false,
   created_at timestamptz not null default now()
 );
+
+-- Notas o detalles de cada todo (opcional). Se agrega aparte para las bases que ya tenían la tabla.
+alter table todos add column if not exists notes text not null default '';
