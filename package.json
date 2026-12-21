@@ -9,9 +9,13 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "dev:api": "node --env-file-if-exists=.env.local --watch server/index.js",
+    "db:setup": "node --env-file-if-exists=.env.local server/setup.js"
   },
   "dependencies": {
+    "express": "^5.3.0",
+    "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

@@ -4,12 +4,30 @@ Lista de tareas **simple a propósito**: agregar, ver, editar, marcar como hecha
 
 ## Estado (2026-12-21)
 
-- React 19 + Vite 8, en **JavaScript** (no TypeScript: es su fuerte).
-- `src/App.jsx`: estado de la lista, formulario para agregar, y `addTodo`, `updateTodo` y `deleteTodo`. Guarda en `localStorage` con la clave `todos`.
-- `src/TodoItem.jsx`: cada todo, con modo ver y modo editar (Guardar, y Cancelar o Esc).
-- `src/index.css`: estilos simples con variables y modo oscuro automático.
-- `src/App.test.jsx`: 7 tests con Vitest + Testing Library, uno por acción. `src/setupTests.js` trae un `localStorage` en memoria, porque el de Node 26 no anda sin configuración extra.
-- Comandos: `npm run dev`, `npm test`, `npm run build`.
+- React 19 + Vite 8, en **JavaScript** (no TypeScript: es su fuerte). API con Express 5 + `pg`, datos en Postgres.
+- Funciones: agregar, ver, editar, marcar, eliminar, filtrar (Todas / Pendientes / Hechas) y "Borrar hechas" (solo aparece si hay hechas).
+
+### Front (`src/`)
+- `useTodos.js`: hook con toda la lógica: `todos`, `loading`, `error`, `addTodo`, `updateTodo`, `deleteTodo` y `clearDone`. Llama a `/api/todos` con `fetch`: primero espera la respuesta del servidor y después actualiza el estado (no es optimista). Si algo falla, lo pone en `error`.
+- `App.jsx`: arma la pantalla. Tiene solo el estado del filtro (`FILTERS`); los datos vienen del hook. Muestra "Cargando…" y los errores (`role="alert"`).
+- `AddTodoForm.jsx`: formulario para agregar, con su propio texto; llama a `onAdd(title)` ya sin espacios. Queda deshabilitado mientras carga, para que la lista que llega no pise un todo recién agregado.
+- `TodoItem.jsx`: cada todo, con modo ver y modo editar (Guardar, y Cancelar o Esc).
+- `index.css`: tarjeta centrada, filtros tipo pastilla, hover y foco visibles. Variables y modo oscuro automático.
+
+### API (`server/`)
+- `app.js`: rutas `GET /api/todos`, `POST /api/todos`, `PATCH /api/todos/:id` (título y/o `done`), `DELETE /api/todos/done` (borra las hechas; va antes de `/:id`) y `DELETE /api/todos/:id`. Valida el título (400) y devuelve 404 si no existe el todo o el id no es un uuid. Exporta `app` sin `listen`, para poder reusarla en Vercel.
+- `index.js`: arranca la API en local (`PORT`, por defecto 3001). `db.js`: el `Pool` de `pg` con `DATABASE_URL`.
+- `schema.sql`: tabla `todos` (`id uuid`, `title`, `done`, `created_at`). `setup.js` la crea; se puede correr varias veces.
+- En local, Vite manda `/api` a `localhost:3001` (proxy en `vite.config.js`).
+
+### Base de datos
+- La conexión va en `DATABASE_URL`, dentro de `.env.local` (git lo ignora por `*.local`; él pone usuario y password). `.env.example` es la plantilla que sí se sube.
+- Local: Postgres 15 en `localhost:5432`, base `todos_db`, usuario `postgres`. Tabla ya creada.
+- Producción: Neon, cuando deploye en Vercel. Falta: adaptar `server/app.js` a una función de Vercel, cargar `DATABASE_URL` de Neon en Vercel y correr `db:setup` contra Neon.
+
+### Tests y comandos
+- `src/App.test.jsx`: 11 tests con Vitest + Testing Library, uno por acción, más dos de errores. `src/setupTests.js` reemplaza `fetch` por una API falsa en memoria que responde como `server/app.js`. Los tests no tocan la base.
+- Comandos: `npm run dev` (front) y `npm run dev:api` (API) en dos terminales; `npm run db:setup`, `npm test`, `npm run build`, `npm run lint`.
 - Git: repo local en `main`. El repo `todos` de GitHub lo crea él. Si no existe el remoto, `git remote add origin https://github.com/borkoloco/todos.git`.
 
 ## Además

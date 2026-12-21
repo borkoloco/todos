@@ -1,72 +1,82 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import AddTodoForm from "./AddTodoForm.jsx";
 import TodoItem from "./TodoItem.jsx";
+import useTodos from "./useTodos.js";
 
-const STORAGE_KEY = "todos";
-
-// Lee los todos guardados en el navegador. Si no hay o están rotos, empieza vacío.
-function loadTodos() {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) ?? [];
-  } catch {
-    return [];
-  }
-}
+// Cada filtro: el texto del botón y qué todos deja pasar.
+const FILTERS = {
+  todas: { label: "Todas", test: () => true },
+  pendientes: { label: "Pendientes", test: (t) => !t.done },
+  hechas: { label: "Hechas", test: (t) => t.done },
+};
 
 export default function App() {
-  const [todos, setTodos] = useState(loadTodos);
-  const [title, setTitle] = useState("");
+  const { todos, loading, error, addTodo, updateTodo, deleteTodo, clearDone } = useTodos();
+  const [filter, setFilter] = useState("todas");
 
-  // Cada vez que cambia la lista, la guardo.
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
-  }, [todos]);
-
-  function addTodo(e) {
-    e.preventDefault();
-    const clean = title.trim();
-    if (!clean) return;
-    setTodos([...todos, { id: crypto.randomUUID(), title: clean, done: false }]);
-    setTitle("");
-  }
-
-  function updateTodo(id, changes) {
-    setTodos(todos.map((t) => (t.id === id ? { ...t, ...changes } : t)));
-  }
-
-  function deleteTodo(id) {
-    setTodos(todos.filter((t) => t.id !== id));
-  }
-
+  const visible = todos.filter(FILTERS[filter].test);
   const pending = todos.filter((t) => !t.done).length;
+  const doneCount = todos.length - pending;
 
   return (
     <main className="app">
-      <h1>Todos</h1>
+      <header>
+        <h1>Todos</h1>
+        <p className="subtitle">Lo que tenés que hacer, en un solo lugar.</p>
+      </header>
 
-      <form onSubmit={addTodo} className="add">
-        <input
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder="¿Qué tenés que hacer?"
-          aria-label="Nuevo todo"
-        />
-        <button type="submit">Agregar</button>
-      </form>
+      <section className="card">
+        <AddTodoForm onAdd={addTodo} disabled={loading} />
 
-      {todos.length === 0 ? (
-        <p className="empty">No hay nada pendiente.</p>
-      ) : (
-        <>
-          <ul className="list">
-            {todos.map((todo) => (
-              <TodoItem key={todo.id} todo={todo} onUpdate={updateTodo} onDelete={deleteTodo} />
-            ))}
-          </ul>
-          <p className="count">
-            {pending} {pending === 1 ? "pendiente" : "pendientes"} de {todos.length}
+        {error && (
+          <p className="error" role="alert">
+            {error}
           </p>
-        </>
-      )}
+        )}
+
+        {loading ? (
+          <p className="empty">Cargando…</p>
+        ) : todos.length === 0 ? (
+          <p className="empty">No hay nada pendiente.</p>
+        ) : (
+          <>
+            <nav className="filters" aria-label="Filtrar">
+              {Object.entries(FILTERS).map(([key, { label }]) => (
+                <button
+                  key={key}
+                  type="button"
+                  className="filter"
+                  aria-pressed={filter === key}
+                  onClick={() => setFilter(key)}
+                >
+                  {label}
+                </button>
+              ))}
+            </nav>
+
+            {visible.length === 0 ? (
+              <p className="empty">No hay todos en este filtro.</p>
+            ) : (
+              <ul className="list">
+                {visible.map((todo) => (
+                  <TodoItem key={todo.id} todo={todo} onUpdate={updateTodo} onDelete={deleteTodo} />
+                ))}
+              </ul>
+            )}
+
+            <footer className="footer">
+              <span className="count">
+                {pending} {pending === 1 ? "pendiente" : "pendientes"} de {todos.length}
+              </span>
+              {doneCount > 0 && (
+                <button type="button" className="link" onClick={clearDone}>
+                  Borrar hechas
+                </button>
+              )}
+            </footer>
+          </>
+        )}
+      </section>
     </main>
   );
 }

@@ -1,9 +1,14 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitForElementToBeRemoved } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, expect, test } from "vitest";
+import { expect, test } from "vitest";
 import App from "./App.jsx";
 
-beforeEach(() => localStorage.clear());
+// Muestra la app y espera a que termine de cargar los todos.
+async function renderApp() {
+  const result = render(<App />);
+  await waitForElementToBeRemoved(() => screen.queryByText("Cargando…"));
+  return result;
+}
 
 async function addTodo(user, title) {
   await user.type(screen.getByLabelText("Nuevo todo"), title);
@@ -12,22 +17,22 @@ async function addTodo(user, title) {
 
 test("agrega un todo y limpia el campo", async () => {
   const user = userEvent.setup();
-  render(<App />);
+  await renderApp();
   await addTodo(user, "Comprar harina");
-  expect(screen.getByText("Comprar harina")).toBeInTheDocument();
+  expect(await screen.findByText("Comprar harina")).toBeInTheDocument();
   expect(screen.getByLabelText("Nuevo todo")).toHaveValue("");
 });
 
 test("no agrega un todo vacío", async () => {
   const user = userEvent.setup();
-  render(<App />);
+  await renderApp();
   await addTodo(user, "   ");
   expect(screen.getByText("No hay nada pendiente.")).toBeInTheDocument();
 });
 
 test("edita el título", async () => {
   const user = userEvent.setup();
-  render(<App />);
+  await renderApp();
   await addTodo(user, "Comprar harina");
   await user.click(screen.getByRole("button", { name: "Editar" }));
   const input = screen.getByLabelText("Editar título");
@@ -40,17 +45,17 @@ test("edita el título", async () => {
 
 test("cancelar la edición deja el título como estaba", async () => {
   const user = userEvent.setup();
-  render(<App />);
+  await renderApp();
   await addTodo(user, "Comprar harina");
   await user.click(screen.getByRole("button", { name: "Editar" }));
   await user.type(screen.getByLabelText("Editar título"), " extra");
   await user.click(screen.getByRole("button", { name: "Cancelar" }));
-  expect(screen.getByText("Comprar harina")).toBeInTheDocument();
+  expect(await screen.findByText("Comprar harina")).toBeInTheDocument();
 });
 
 test("elimina un todo", async () => {
   const user = userEvent.setup();
-  render(<App />);
+  await renderApp();
   await addTodo(user, "Comprar harina");
   await user.click(screen.getByRole("button", { name: "Eliminar" }));
   expect(screen.queryByText("Comprar harina")).not.toBeInTheDocument();
@@ -58,7 +63,7 @@ test("elimina un todo", async () => {
 
 test("marca como hecho y actualiza el contador", async () => {
   const user = userEvent.setup();
-  render(<App />);
+  await renderApp();
   await addTodo(user, "Uno");
   await addTodo(user, "Dos");
   expect(screen.getByText("2 pendientes de 2")).toBeInTheDocument();
@@ -66,11 +71,58 @@ test("marca como hecho y actualiza el contador", async () => {
   expect(screen.getByText("1 pendiente de 2")).toBeInTheDocument();
 });
 
-test("los todos siguen ahí después de recargar", async () => {
+test("los todos siguen ahí después de recargar (vienen de la API)", async () => {
   const user = userEvent.setup();
-  const { unmount } = render(<App />);
+  const { unmount } = await renderApp();
   await addTodo(user, "Comprar harina");
   unmount();
+  await renderApp();
+  expect(await screen.findByText("Comprar harina")).toBeInTheDocument();
+});
+
+test("filtra por pendientes y hechas", async () => {
+  const user = userEvent.setup();
+  await renderApp();
+  await addTodo(user, "Uno");
+  await addTodo(user, "Dos");
+  await user.click(screen.getAllByRole("checkbox")[0]);
+
+  await user.click(screen.getByRole("button", { name: "Pendientes" }));
+  expect(screen.queryByText("Uno")).not.toBeInTheDocument();
+  expect(screen.getByText("Dos")).toBeInTheDocument();
+
+  await user.click(screen.getByRole("button", { name: "Hechas" }));
+  expect(screen.getByText("Uno")).toBeInTheDocument();
+  expect(screen.queryByText("Dos")).not.toBeInTheDocument();
+
+  await user.click(screen.getByRole("button", { name: "Todas" }));
+  expect(screen.getByText("Uno")).toBeInTheDocument();
+  expect(screen.getByText("Dos")).toBeInTheDocument();
+});
+
+test("borra solo las hechas", async () => {
+  const user = userEvent.setup();
+  await renderApp();
+  await addTodo(user, "Uno");
+  await addTodo(user, "Dos");
+  expect(screen.queryByRole("button", { name: "Borrar hechas" })).not.toBeInTheDocument();
+  await user.click(screen.getAllByRole("checkbox")[0]);
+  await user.click(screen.getByRole("button", { name: "Borrar hechas" }));
+  expect(screen.queryByText("Uno")).not.toBeInTheDocument();
+  expect(screen.getByText("Dos")).toBeInTheDocument();
+});
+
+test("muestra un error si la API falla", async () => {
+  const user = userEvent.setup();
+  await renderApp();
+  fetch.mockResolvedValueOnce(new Response(JSON.stringify({ error: "Se cayó la base" }), { status: 500 }));
+  await addTodo(user, "Comprar harina");
+  expect(await screen.findByRole("alert")).toHaveTextContent("Se cayó la base");
+  expect(screen.queryByText("Comprar harina")).not.toBeInTheDocument();
+});
+
+test("avisa si no puede cargar los todos", async () => {
+  fetch.mockRejectedValueOnce(new Error("sin red"));
   render(<App />);
-  expect(screen.getByText("Comprar harina")).toBeInTheDocument();
+  expect(await screen.findByRole("alert")).toHaveTextContent("No se pudieron cargar los todos.");
 });

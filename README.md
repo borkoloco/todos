@@ -1,20 +1,34 @@
 # Todos
 
-Una lista de tareas simple: agregar, ver, editar, marcar como hecha y eliminar. Los todos se guardan en el navegador (localStorage), así que siguen ahí después de recargar.
+Una lista de tareas simple: agregar, ver, editar, marcar como hecha y eliminar. Se puede filtrar por pendientes o hechas y borrar todas las hechas de una vez. Los todos se guardan en Postgres, a través de una API chica hecha con Express.
 
 Hecha con React y Vite, en JavaScript.
 
 ## Cómo correrla
 
+1. Copiá `.env.example` a `.env.local` y poné la URL de tu Postgres en `DATABASE_URL`.
+2. Instalá, creá la tabla y levantá las dos partes (cada una en su terminal):
+
 ```bash
 npm install
-npm run dev      # abre en http://localhost:5173
-npm test         # corre los tests
-npm run build    # genera la versión para publicar, en dist/
+npm run db:setup   # crea la tabla todos (se puede correr de nuevo sin problema)
+npm run dev:api    # la API, en http://localhost:3001
+npm run dev        # la app, en http://localhost:5173
+```
+
+Otros comandos:
+
+```bash
+npm test           # corre los tests (no necesitan la base)
+npm run build      # genera la versión para publicar, en dist/
 ```
 
 ## Archivos
 
-- `src/App.jsx`: la lista, el formulario para agregar y las funciones para agregar, editar y eliminar.
+- `src/useTodos.js`: la lógica de la lista. Habla con la API para agregar, editar, eliminar y borrar hechas.
+- `src/App.jsx`: la pantalla y los filtros.
+- `src/AddTodoForm.jsx`: el formulario para agregar.
 - `src/TodoItem.jsx`: cada todo, con su modo ver y su modo editar.
 - `src/App.test.jsx`: tests de cada acción.
+- `server/app.js`: la API (rutas en `/api/todos`).
+- `server/schema.sql`: la tabla de la base.
