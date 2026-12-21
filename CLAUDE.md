@@ -26,9 +26,10 @@ Lista de tareas **simple a propósito**: agregar, ver, editar, marcar como hecha
 - Producción: Neon, cuando deploye en Vercel. Falta: adaptar `server/app.js` a una función de Vercel, cargar `DATABASE_URL` de Neon en Vercel y correr `db:setup` contra Neon.
 
 ### Tests y comandos
-- `src/App.test.jsx`: 11 tests con Vitest + Testing Library, uno por acción, más dos de errores. `src/setupTests.js` reemplaza `fetch` por una API falsa en memoria que responde como `server/app.js`. Los tests no tocan la base.
+- `src/App.test.jsx`: 11 tests del front con Vitest + Testing Library, uno por acción, más dos de errores. `src/setupTests.js` reemplaza `fetch` por una API falsa en memoria que responde como `server/app.js`. No tocan la base.
+- `server/app.test.js`: 10 tests de la API con Vitest + Supertest, contra una base real de prueba `todos_test` (se crea sola, y la tabla se vacía antes de cada test). La URL sale de `TEST_DATABASE_URL`, o si no está, de `DATABASE_URL` cambiando el nombre de la base. Se niega a correr si la base no termina en `_test`. Si no hay URL (por ejemplo, en CI), se saltean.
 - Comandos: `npm run dev` (front) y `npm run dev:api` (API) en dos terminales; `npm run db:setup`, `npm test`, `npm run build`, `npm run lint`.
-- Git: repo local en `main`. El repo `todos` de GitHub lo crea él. Si no existe el remoto, `git remote add origin https://github.com/borkoloco/todos.git`.
+- Git: rama `main`, conectada a GitHub en https://github.com/borkoloco/todos (`origin`).
 
 ## Además
 

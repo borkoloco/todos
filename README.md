@@ -19,7 +19,7 @@ npm run dev        # la app, en http://localhost:5173
 Otros comandos:
 
 ```bash
-npm test           # corre los tests (no necesitan la base)
+npm test           # corre los tests del front y de la API
 npm run build      # genera la versión para publicar, en dist/
 ```
 
@@ -29,6 +29,7 @@ npm run build      # genera la versión para publicar, en dist/
 - `src/App.jsx`: la pantalla y los filtros.
 - `src/AddTodoForm.jsx`: el formulario para agregar.
 - `src/TodoItem.jsx`: cada todo, con su modo ver y su modo editar.
-- `src/App.test.jsx`: tests de cada acción.
+- `src/App.test.jsx`: tests de la pantalla, con una API falsa (no usan la base).
+- `server/app.test.js`: tests de la API, contra una base de prueba `todos_test` que se crea sola. Tus datos no se tocan.
 - `server/app.js`: la API (rutas en `/api/todos`).
 - `server/schema.sql`: la tabla de la base.
